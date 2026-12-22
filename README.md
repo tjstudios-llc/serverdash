@@ -1,9 +1,7 @@
 # ServerDash
 
-<!-- Place the generated branding assets in the paths below, then uncomment.
 <p align="center"><img src="docs/assets/serverdash-logo.png" alt="ServerDash logo" width="120"></p>
 <p align="center"><img src="docs/assets/serverdash-background.png" alt="ServerDash background"></p>
--->
 
 Your server. Your workspace. Your control.
 
@@ -243,7 +241,7 @@ Staging out of memory	Stop unneeded workloads and reduce concurrency.
 
 The ServerDash brand uses electric blue, cyan highlights and a deep dark-navy developer-focused theme.
 
-Place the separately generated assets in the project:
+The branding assets are included in the project:
 
 docs/assets/
   serverdash-logo.png
@@ -251,7 +249,7 @@ docs/assets/
 
 Use the logo without attribution text as an app mark or favicon source. Use the background for the sign-in screen, documentation banner, or desktop presentation. Keep the required credit visible: Made by TJ Studios LLC.
 
-The commented image tags at the top of this README can be enabled once the actual files are placed at those paths. Choose application-specific asset paths if needed and update the references accordingly.
+The image tags at the top of this README reference these assets. Choose application-specific asset paths if needed and update the references accordingly.
 
 ## Maintainer
 
