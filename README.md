@@ -1,258 +1,292 @@
-# ServerDash
+<div align="center">
+  <img src="docs/assets/serverdash-logo.png" width="148" alt="ServerDash logo" />
+  <h1>ServerDash</h1>
+  <p><strong>Your server. Your workspace. Your control.</strong></p>
+  <p>A self-hosted command center for Linux servers, applications, containers and development workspaces.</p>
+  <p>
+    <img alt="Status: In development" src="https://img.shields.io/badge/Status-In%20development-2563eb?style=flat-square" />
+    <img alt="Platform: Linux" src="https://img.shields.io/badge/Platform-Linux-0B1220?style=flat-square&logo=linux&logoColor=white" />
+    <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" />
+    <img alt="Self-hosted" src="https://img.shields.io/badge/Self--hosted-168BFF?style=flat-square" />
+  </p>
+  <p><a href="#overview">Overview</a> · <a href="#features">Features</a> · <a href="#architecture">Architecture</a> · <a href="#getting-started">Getting started</a> · <a href="#security">Security</a> · <a href="#roadmap">Roadmap</a></p>
+  <img src="docs/assets/serverdash-background.png" width="100%" alt="Dark blue server racks, Made by TJ Studios LLC." />
+</div>
 
-<p align="center"><img src="docs/assets/serverdash-logo.png" alt="ServerDash logo" width="120"></p>
-<p align="center"><img src="docs/assets/serverdash-background.png" alt="ServerDash background"></p>
+> [!IMPORTANT]
+> ServerDash is in active development. This public repository currently contains documentation and branding; the application source and runnable deployment configuration have not yet been verified as published. The development features below describe previously reported work and planned functionality, not a production-ready release.
 
-Your server. Your workspace. Your control.
+## Overview
 
-ServerDash is a self-hosted server administration and development dashboard from TJ Studios. It brings server health, applications, containers, project files, development tools, and management workflows into a single interface.
+ServerDash brings infrastructure management and software development together in one dashboard. Designed for self-hosted Linux environments, it aims to make everyday server operations accessible without giving every user unrestricted access to the host.
 
-Development status: This is a setup guide for the existing local project, not a verified release installation script. Commands that depend on the repository's current scripts or configuration must be confirmed against its checkout before use. The proposed Linux account administration and private previews are in development and are not assumed to be available.
-
-## Contents
-
-•	Features
-•	Architecture
-•	Requirements
-•	Local setup
-•	Configuration
-•	Docker and staging
-•	Security
-•	Troubleshooting
-•	Branding
+The project is intended to work with **TJ Studios Core Services** for reusable application registration, API keys and platform integrations.
 
 ## Features
 
-Previously implemented or reported in development:
+| Capability | Description | Development status |
+| :--- | :--- | :--- |
+| Server monitoring | Host health, resource metrics and server overview | Previously reported |
+| Docker management | Container and infrastructure management views | Previously reported |
+| Application registry | Register and remove applications | Previously reported |
+| API keys | Core Services integration; creation and revocation | Previously reported* |
+| Logs and settings | Initial dashboard views | Initial implementation reported |
+| Code editor and workspaces | Project editing, terminals and isolated development | In development |
+| Linux account management | Account selector, PAM authentication, users and groups | Planned |
+| Access management | Administrator-only role, permission and session management | Planned |
+| Private previews | Random HTTPS URLs protected by ownership and session checks | Planned |
+| Application lifecycle | Runtime, deployment, unified logs and sandbox isolation | Planned |
 
-•	Dashboard navigation, server health, metrics, and Docker management.
-•	Registered application management and application deletion.
-•	Integration with TJ Studios Core Services and API-key creation/revocation.
-•	Initial sandbox, logs, and settings views.
-
-Planned or being developed:
-
-•	Linux user discovery and PAM-based login for eligible, enrolled accounts.
-•	Administrator-only user, group, role, permission, and session management.
-•	Isolated development workspaces, code editor, terminal, and private previews.
-•	Random Cloudflare Quick Tunnel URLs behind an owner-authorized preview gateway.
-•	Full application lifecycle, unified logs, and expanded audit controls.
-
-Feature availability must be checked in the current checkout.
+\* Existing API-key creation/revocation was previously reported; full scope editing and enforcement must still be verified.
 
 ## Architecture
 
+```mermaid
 flowchart TD
-    U[Authenticated user] --> D[ServerDash dashboard]
-    D --> A[ServerDash agent]
-    D --> C[TJ Studios Core Services]
-    D --> P[(PostgreSQL)]
-    D -. optional sessions and cache .-> R[(Redis)]
-    A --> H[Linux host]
-    A --> K[Docker workloads]
-    A -. planned restricted operations .-> L[Linux account helper]
-    A -. planned staging connection .-> T[tjstudios-test]
-    T -. planned .-> G[Authenticated preview gateway]
-    G -. planned .-> Q[Cloudflare Quick Tunnel]
+    U["Authenticated user"] --> D["ServerDash dashboard"]
+    D --> A["ServerDash agent"]
+    D --> C["TJ Studios Core Services"]
+    D --> P[("PostgreSQL")]
+    D -. "Optional cache and sessions" .-> R[("Redis")]
+    A --> H["Linux host"]
+    A --> K["Docker workloads"]
+    A -. "Planned" .-> L["Restricted account helper"]
+    A -. "Planned" .-> T["Staging environment"]
+    T -. "Planned" .-> G["Authenticated preview gateway"]
+    G -. "Planned" .-> Q["Cloudflare Quick Tunnel"]
+    classDef main fill:#163454,stroke:#168bff,color:white;
+    class D,A main;
+```
 
-The account helper and preview gateway are proposed components. The dashboard stays unprivileged; host operations go through an authenticated, authorized agent.
+Solid connections describe the intended core service design. Dashed connections identify optional or planned integrations; the diagram is not a verified deployment inventory. The dashboard should run without root privileges, and sensitive host operations should pass through the authorized agent or narrowly scoped helper.
 
-## Requirements
+### Technology stack
 
-Component	Requirement
-Main host	Ubuntu 24.04 LTS on WSL 2 (existing setup)
-Runtime	Node.js version required by the checkout
-Package manager	Use the repository's existing lockfile and packageManager declaration
-Database	PostgreSQL, as required by current configuration
-Containers	Docker Engine and Docker Compose v2 for container workflows
-Optional	Redis, if enabled by Core Services or the dashboard
-Staging	Debian 13 test host; 1 vCPU, 2 GB RAM, 10 GB disk
+| Layer | Technology |
+| :--- | :--- |
+| Dashboard | Next.js, Tailwind CSS, responsive dark interface |
+| Backend and agent | Node.js and existing workspace packages |
+| Persistence | PostgreSQL; Prisma where configured |
+| Cache and sessions | Redis, if enabled |
+| Runtime | Docker and Docker Compose v2 |
+| Networking | Nginx Proxy Manager or Cloudflare, as configured |
+| Host | Linux, including Ubuntu on WSL 2 |
 
-The previously discussed dashboard and agent ports are 3000 and 8787, respectively. Check current environment settings and port bindings before relying on these defaults.
+## Getting started
 
-For the limited staging host, start with one workload at a time; build on a stronger machine if necessary.
+### 1. Requirements
 
-## Local setup
+- A Linux development host (Ubuntu 24.04 LTS / WSL 2 is the existing development environment).
+- A Node.js version compatible with the application’s package manifest.
+- The package manager and lockfile specified by the application source.
+- Docker Engine and Compose v2 when container workflows are enabled.
+- A development PostgreSQL instance and optional Redis, as required by current configuration.
 
-1. Open the existing project
+### 2. Get the project
 
-On the Ubuntu development server:
+The public repository can currently be cloned for its branding and documentation:
 
-cd /home/tjstudios/server-dashboard
-pwd
-ls -la
+```bash
+git clone https://github.com/tjstudios-llc/serverdash.git
+cd serverdash
+```
 
-This was the previously recorded local checkout location. If moved, use the actual directory. No public or remote Git checkout was verified, so do not clone an assumed GitHub URL.
+> [!NOTE]
+> Cloning the current public repository is not yet sufficient to launch ServerDash. If you already have the development checkout, run the remaining steps from its actual source directory. Do not overwrite a local checkout with the documentation-only clone.
 
-2. Check the runtime and package manager
+### 3. Check the local development environment
 
+```bash
 node --version
 npm --version
 docker --version
 docker compose version
-
-Run the Docker commands only if Docker is installed. Inspect project declarations before selecting a Node.js version or installing dependencies:
-
 ls -la package.json *lock* .nvmrc .node-version 2>/dev/null || true
-node -e 'const p=require("./package.json"); console.log({engines:p.engines,packageManager:p.packageManager,workspaces:p.workspaces,scripts:p.scripts})'
+```
 
-If the project root has no package.json, locate the actual workspace/package root using the existing project structure. Do not create a replacement manifest.
+Inspect the manifest’s `engines`, `packageManager`, `workspaces` and `scripts` declarations. Install the runtime and package manager required by those declarations. If the manifest is missing, locate the actual source root rather than creating a replacement manifest.
 
-3. Install dependencies
+### 4. Install dependencies
 
-Select one command according to the lockfile and declared package-manager version. Use that version of the package manager.
+Choose the command that matches the existing lockfile:
 
-Existing lockfile	Command
-package-lock.json	npm ci
-pnpm-lock.yaml	pnpm install --frozen-lockfile
-Yarn modern (Berry)	yarn install --immutable
-Yarn classic	yarn install --frozen-lockfile
+| Existing lockfile | Installation command |
+| :--- | :--- |
+| `package-lock.json` | `npm ci` |
+| `pnpm-lock.yaml` | `pnpm install --frozen-lockfile` |
+| `yarn.lock` (modern Yarn) | `yarn install --immutable` |
+| `yarn.lock` (Yarn Classic) | `yarn install --frozen-lockfile` |
 
-If there is no lockfile, inspect and follow the project's documented setup instead of guessing. Do not regenerate or replace a lockfile unnecessarily.
+Do not generate a new lockfile or switch package managers without reviewing the current project.
 
-4. Configure local environment
+### 5. Configure environment variables
 
-Locate the project's environment templates without printing any credentials:
+Find available environment templates without printing secrets:
 
+```bash
 find . -name node_modules -prune -o -name .git -prune -o \
   -name .next -prune -o \( -name '.env.example' -o -name '.env.sample' \) -print
+```
 
-Copy the appropriate example to the location expected by that component, only if a local environment file does not already exist. For example, if a root .env.example exists and no .env exists:
+If the source includes a root `.env.example` and no `.env` exists, copy it safely:
 
+```bash
 if [ -f .env.example ] && [ ! -e .env ]; then
   (umask 077; cp .env.example .env)
 fi
+```
 
-Fill in the required values using staging/development credentials. Keep production credentials out of this environment.
+| Configuration area | Required information |
+| :--- | :--- |
+| Dashboard | Listen address, port, origin and authentication settings |
+| Agent | Internal connection, credentials and permitted workspaces |
+| Database | Development PostgreSQL connection and migration target |
+| Core Services | Internal endpoint and scoped credentials |
+| Redis | Development connection, if enabled |
+| Preview gateway | Staging configuration, session expiry and resource limits (planned) |
 
-5. Database and service preparation
+Use the variable names defined by the actual application templates. Keep real credentials out of Git and use separate development and production credentials.
 
-Check current package scripts and database schema:
+### 6. Start development services
 
-find . -name node_modules -prune -o -name .git -prune -o \
-  -name .next -prune -o -name schema.prisma -print
+Review the scripts declared by each workspace:
+
+```bash
 npm run
+```
 
-If the checkout uses pnpm or Yarn, use its equivalent script-listing command. Follow the existing migration procedure against the development database only. Inspect the database target and back up data before applying changes. Never run destructive reset commands against an existing database.
+If the existing npm project provides a root `dev` script, start it with:
 
-Start any required development PostgreSQL or Redis instance using the project's verified deployment definitions.
-
-6. Start development services
-
-Use the scripts listed in the actual manifests. If the repository uses npm and actually provides a root dev script, run:
-
+```bash
 npm run dev
+```
 
-If dashboard and agent are launched separately, open separate terminals and run their declared workspace scripts. The exact workspace names and commands must be checked in package.json rather than assumed.
+If the dashboard and agent have separate scripts, run the commands declared by their respective manifests in separate terminals. Use the equivalent package-manager commands for non-npm projects. Prepare development databases and apply only the reviewed migration procedure before using database-backed features.
 
-Once the dashboard reports its ready URL, open it in the browser. The earlier anticipated local URL is http://localhost:3000; use the actual reported port and network configuration.
+| Service | Previously discussed default |
+| :--- | :--- |
+| Dashboard | `http://localhost:3000` |
+| Agent | Port `8787` (internal only) |
 
-Verify dashboard access, agent connectivity, application inventory, and authentication before enabling additional features.
+Check the actual configured addresses and ready messages before opening the dashboard.
 
-7. Build and test
+### 7. Build and verify
 
-Run scripts only if the relevant manifest declares them. For an npm project with these scripts, typical checks are:
+For an npm workspace that provides these scripts:
 
+```bash
 npm run lint
 npm test
 npm run build
+```
 
-Execute the checks for every required workspace as declared by the project. Review output for failures; do not treat a running development server as proof of a successful production build.
+Run the corresponding checks for all required packages and verify authentication, agent connectivity and application-management authorization before deployment.
 
-## Configuration
+## Docker deployment
 
-Use the exact names in the checkout's environment templates. This guide does not introduce assumed environment variable names.
+The last recorded development checkout did not have completed Docker deployment definitions. Confirm that the Dockerfiles and Compose files exist, are nonempty, and reflect the current source before starting containers.
 
-Configuration area	What to configure
-Dashboard	Bind address, port, public origin, authentication/session settings
-Agent	Internal address, credentials, permitted workspaces and operations
-Database	Development connection URL and migration target
-Core Services	Internal service URL and scoped API credentials
-Redis (if enabled)	Development connection and session/queue configuration
-Preview service (planned)	Staging agent address, restricted gateway, expiration and resource limits
+Validate using the actual deployment configuration:
 
-Store secrets in protected environment files or a suitable secret manager. Never include real .env files, credentials, database dumps, or logs containing sensitive information in Git.
-
-## Docker and staging
-
-The last recorded checkout had unfinished or empty Docker deployment definitions. Do not assume that Docker Compose deployment is ready.
-
-Before using Compose:
-
-1.	Verify that the relevant Dockerfiles and Compose definitions exist and are nonempty.
-2.	Confirm that services, health checks, resource limits, network bindings, volumes and environment files match the current application.
-3.	Validate configuration without printing resolved secrets:
-
+```bash
 docker compose config --quiet
-4.	Only after reviewing the configuration and confirming that it targets the intended development environment, start the verified stack:
+```
 
+Once the development stack, volumes, ports, environment files and resource limits are reviewed:
+
+```bash
 docker compose up -d --build
 docker compose ps
-5.	Inspect service logs and health checks. To stop a verified test stack, use docker compose stop. Avoid volume-deletion options unless intentionally removing disposable test data.
+docker compose logs --tail=100
+```
 
-## Separate staging host
+To stop the verified development stack without deleting volumes:
 
-tjstudios-test is the proposed staging target for preview applications, not an automatic replacement for the main WSL installation. Transfer only the approved source files. Exclude real .env files, secrets, live data, dependency and build directories, caches, live Core Services and Ollama.
+```bash
+docker compose stop
+```
 
-Use separate staging credentials, avoid privileged containers and direct Docker socket exposure to development workloads, and verify resources before running applications.
+A separate staging environment is recommended for test workloads. Transfer only approved source files; exclude real environment files, secrets, live data, caches and build output. Start with one workload at a time on low-memory servers.
 
-## Private previews (planned)
+## Private previews
 
-The intended flow is:
+**Planned:** ServerDash will offer application previews accessible through the code editor, using temporary, randomly generated Cloudflare Quick Tunnel URLs.
 
-1.	An authenticated ServerDash user starts an isolated application.
-2.	The staging agent waits for application readiness.
-3.	Cloudflare Quick Tunnel exposes a random HTTPS hostname pointing to an authenticated gateway, never directly to the workload.
-4.	The gateway authorizes every request and WebSocket upgrade against the owner and current preview session.
-5.	The preview is shown in a separate-origin editor panel.
-6.	Stopping the environment revokes access and cleans up the tunnel and workload.
+```mermaid
+sequenceDiagram
+    actor User
+    participant SD as ServerDash
+    participant S as Staging agent
+    participant G as Preview gateway
+    participant CF as Cloudflare
+    User->>SD: Start test environment
+    SD->>S: Start isolated workload
+    S->>G: Register healthy application
+    G->>CF: Establish Quick Tunnel
+    SD-->>User: Display authorized preview
+    User->>CF: Request preview
+    CF->>G: Forward HTTPS request
+    G->>G: Validate owner and active session
+    G->>S: Proxy authorized request
+    S-->>G: Application response
+    G-->>CF: Authorized response
+    CF-->>User: Display preview
+```
 
-Random hostnames do not provide authentication. The implementation must fail closed and test direct URL access, other-user access, expiration, revocation, and browser embedding restrictions before being enabled. Quick Tunnels are a development-only option and do not support SSE.
-
-See Cloudflare Quick Tunnels for official usage and restrictions.
+- Random URLs identify a preview; they do not authenticate a user.
+- Each HTTP request and WebSocket upgrade must be authorized.
+- Preview applications must use a browser origin separate from the dashboard.
+- Stop or expire a preview to revoke its session and terminate the tunnel.
+- Quick Tunnels are for development and do not support Server-Sent Events.
 
 ## Security
 
-•	Keep the dashboard, staging gateway and agent authenticated; scope privileges to the required resources.
-•	Only administrators may create users, manage groups, configure roles or change permissions.
-•	Exclude root and service accounts from normal dashboard login.
-•	Restrict login dropdown enumeration to trusted networks or access-controlled deployments.
-•	Do not copy host password hashes into the dashboard database.
-•	Do not run the dashboard as root or grant broad passwordless sudo.
-•	Use validated, narrowly scoped host-side operations for privileged Linux management.
-•	Do not grant ordinary users direct access to the Docker socket or root-equivalent groups.
-•	Apply OS-level workspace permissions and container isolation in addition to dashboard authorization.
-•	Protect credentials, revoke expired sessions, and log privileged operations without logging secrets.
-•	Maintain a recovery administrator and a tested recovery procedure before changing account policies.
+> [!WARNING]
+> ServerDash is designed to manage sensitive infrastructure. Do not expose the dashboard, agent, Docker socket, or test services publicly without the appropriate authentication and network protections.
+
+- **Account administration:** Only authorized administrators may manage Linux users, groups and roles. Exclude root and service accounts from normal dashboard login; protect account enumeration.
+- **Least privilege:** Run dashboard processes as unprivileged users. Use a narrow host helper for validated privileged operations.
+- **Workload isolation:** Enforce OS-level file permissions, container restrictions and workspace ownership. Do not grant ordinary users direct access to root-equivalent Docker privileges.
+- **Credentials:** Keep secrets out of repositories and logs. Never copy Linux password hashes into the dashboard database.
+- **Sessions and audit:** Revoke expired sessions, record privileged changes, and maintain a tested recovery administrator.
+- **Private previews:** Fail closed on unauthorized, expired, revoked or cross-user access.
 
 ## Troubleshooting
 
-Symptom	Checks
-Missing project directory	Confirm the actual WSL checkout path.
-Dependency installation fails	Confirm Node.js and package-manager versions, lockfile and workspace root.
-Dashboard won't start	Inspect declared scripts, logs, environment settings and port conflicts.
-Agent unavailable	Check the agent bind address, service health, authentication and internal connectivity.
-Database errors	Verify the development connection and schema migration state without resetting data.
-Docker unavailable	Check daemon access and deployment configuration; never work around access restrictions by exposing the socket.
-Preview opens without login	Disable the preview feature; treat this as an authorization failure.
-Staging out of memory	Stop unneeded workloads and reduce concurrency.
+| Problem | What to check |
+| :--- | :--- |
+| Source files not found | Ensure you are in the actual application checkout, not the documentation-only repository. |
+| Dependency installation fails | Verify the Node.js version, package manager, lockfile and workspace root. |
+| Dashboard fails to start | Review declared scripts, configuration, logs and port conflicts. |
+| Agent disconnected | Check internal networking, agent status and authentication. |
+| Database errors | Verify the development database target and migration status; do not reset existing data. |
+| Docker unavailable | Check daemon health and authorized deployment configuration; do not expose the socket. |
+| Preview accessible without authorization | Disable the preview feature and investigate the authorization failure. |
+| Staging host out of memory | Reduce concurrency and stop unused workloads. |
+
+## Roadmap
+
+- [ ] Publish and verify the full application source and development setup.
+- [ ] Expand application lifecycle management and unified logs.
+- [ ] Complete Linux account discovery, PAM sign-in and administration.
+- [ ] Implement granular roles, permissions and audit controls.
+- [ ] Finish isolated workspaces and private preview lifecycle.
+- [ ] Complete Docker deployment definitions and test staging deployments.
+- [ ] Verify security controls before a production release.
 
 ## Branding
 
-The ServerDash brand uses electric blue, cyan highlights and a deep dark-navy developer-focused theme.
+| Asset | Purpose |
+| :--- | :--- |
+| [ServerDash logo](docs/assets/serverdash-logo.png) | Transparent app mark, sidebar and favicon source |
+| [ServerDash background](docs/assets/serverdash-background.png) | Dark login screen and documentation wallpaper |
 
-The branding assets are included in the project:
+The visual identity uses electric blue (`#168BFF`), cyan (`#00D4FF`), dark navy (`#0B1220`) and white (`#F1F5F9`). Keep the logo free of attribution text, and preserve the required credit on the background.
 
-docs/assets/
-  serverdash-logo.png
-  serverdash-background.png
+---
 
-Use the logo without attribution text as an app mark or favicon source. Use the background for the sign-in screen, documentation banner, or desktop presentation. Keep the required credit visible: Made by TJ Studios LLC.
-
-The image tags at the top of this README reference these assets. Choose application-specific asset paths if needed and update the references accordingly.
-
-## Maintainer
-
-TJ Studios
-
-Made by TJ Studios LLC.
+<div align="center">
+  <img src="docs/assets/serverdash-logo.png" width="64" alt="ServerDash" />
+  <p><strong>Made by TJ Studios LLC.</strong></p>
+  <p><a href="https://github.com/tjstudios-llc/serverdash/issues">Report an issue</a> · <a href="https://github.com/tjstudios-llc">TJ Studios on GitHub</a></p>
+</div>
